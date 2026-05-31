@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Warga - LaporKi'</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind Custom Config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#2563EB',
+            success: '#22C55E',
+            warning: '#F59E0B',
+            danger: '#EF4444',
+            background: '#F8FAFC',
+            text: '#0F172A',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            poppins: ['Poppins', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 flex flex-col md:flex-row">
+
+  <!-- Mobile Top Bar -->
+  <div class="md:hidden w-full bg-white border-b border-slate-200 px-4 py-3 flex justify-between items-center z-30">
+    <a href="index.html" class="flex items-center gap-1.5">
+      <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold text-base">L</div>
+      <span class="font-poppins font-bold text-lg text-slate-800">Lapor<span class="text-primary">Ki'</span></span>
+    </a>
+    <button id="mobile-menu-btn" class="p-2 text-slate-500 hover:text-primary focus:outline-none">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/></svg>
+    </button>
+  </div>
+
+  <!-- Sidebar Nav -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-100 p-6 flex flex-col justify-between transform -translate-x-full md:translate-x-0 md:relative transition-transform duration-300 ease-in-out md:h-screen">
+    <div class="space-y-8">
+      <!-- Brand Logo -->
+      <a href="index.html" class="hidden md:flex items-center gap-2">
+        <div class="w-9 h-9 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-blue-500/20">L</div>
+        <span class="font-poppins font-bold text-xl text-slate-800 tracking-tight">Lapor<span class="text-primary">Ki'</span></span>
+      </a>
+
+      <!-- Menu Items -->
+      <nav class="space-y-1">
+        <button onclick="switchTab('overview')" id="tab-btn-overview" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-slate-500 hover:text-primary hover:bg-slate-50">
+          💼 Ringkasan
+        </button>
+        <button onclick="switchTab('create')" id="tab-btn-create" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-slate-500 hover:text-primary hover:bg-slate-50">
+          📝 Buat Laporan
+        </button>
+        <button onclick="switchTab('history')" id="tab-btn-history" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-slate-500 hover:text-primary hover:bg-slate-50">
+          📂 Riwayat Laporan
+        </button>
+        <button onclick="switchTab('profile')" id="tab-btn-profile" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-slate-500 hover:text-primary hover:bg-slate-50">
+          👤 Profil Saya
+        </button>
+      </nav>
+    </div>
+
+    <!-- User & Logout -->
+    <div class="pt-6 border-t border-slate-100 space-y-4">
+      <div class="flex items-center gap-3">
+        <img id="user-avatar" src="" alt="Avatar" class="w-10 h-10 rounded-full object-cover ring-2 ring-primary/10">
+        <div class="overflow-hidden">
+          <div id="user-name" class="font-semibold text-sm text-slate-800 truncate">-</div>
+          <div id="user-role" class="text-[10px] uppercase font-bold text-primary tracking-wider">-</div>
+        </div>
+      </div>
+      <button onclick="logout()" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-rose-50 text-rose-600 font-bold text-xs rounded-xl hover:bg-rose-100 transition-all duration-200">
+        🔌 Keluar Sesi
+      </button>
+    </div>
+  </aside>
+
+  <!-- Overlay for Mobile Sidebar -->
+  <div id="sidebar-overlay" class="fixed inset-0 z-30 bg-slate-900/20 backdrop-blur-sm hidden md:hidden"></div>
+
+  <!-- Main Content Area -->
+  <main class="flex-grow p-4 md:p-8 space-y-8 overflow-y-auto md:h-screen">
+    <!-- Header -->
+    <header class="flex justify-between items-center pb-6 border-b border-slate-100">
+      <div>
+        <h1 id="welcome-title" class="font-poppins font-extrabold text-2xl text-slate-800">Halo, Warga!</h1>
+        <p class="text-xs text-slate-500 font-medium mt-1">Gunakan platform ini untuk menyuarakan perbaikan lingkungan sekitar.</p>
+      </div>
+      <div class="text-right hidden sm:block">
+        <div class="text-xs font-bold text-slate-400 uppercase tracking-wide">Hari Ini</div>
+        <div class="text-sm font-semibold text-slate-700 mt-0.5" id="current-date">-</div>
+      </div>
+    </header>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-view-overview" class="tab-view space-y-8 fade-in">
+      <!-- Status Count Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+        <div class="p-5 bg-white rounded-2xl border border-slate-150 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-blue-50 text-primary flex items-center justify-center font-bold text-lg">📂</div>
+          <div>
+            <div class="text-2xl font-bold font-poppins text-slate-800" id="user-stat-total">0</div>
+            <div class="text-[10px] uppercase font-bold text-slate-400 mt-0.5 tracking-wider">Aduan Saya</div>
+          </div>
+        </div>
+        <div class="p-5 bg-white rounded-2xl border border-slate-150 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-lg">⏳</div>
+          <div>
+            <div class="text-2xl font-bold font-poppins text-amber-500" id="user-stat-pending">0</div>
+            <div class="text-[10px] uppercase font-bold text-slate-400 mt-0.5 tracking-wider">Menunggu</div>
+          </div>
+        </div>
+        <div class="p-5 bg-white rounded-2xl border border-slate-150 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-lg">⚙️</div>
+          <div>
+            <div class="text-2xl font-bold font-poppins text-indigo-500" id="user-stat-processing">0</div>
+            <div class="text-[10px] uppercase font-bold text-slate-400 mt-0.5 tracking-wider">Diproses</div>
+          </div>
+        </div>
+        <div class="p-5 bg-white rounded-2xl border border-slate-150 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-lg">✅</div>
+          <div>
+            <div class="text-2xl font-bold font-poppins text-emerald-500" id="user-stat-resolved">0</div>
+            <div class="text-[10px] uppercase font-bold text-slate-400 mt-0.5 tracking-wider">Selesai</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Graph & Region Ranking Rows -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Region ranking card -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+          <div class="flex items-center justify-between mb-6">
+            <h3 class="font-poppins font-bold text-sm text-slate-800 uppercase tracking-wider">Peringkat Kerawanan Wilayah</h3>
+            <span class="text-[10px] bg-blue-50 text-primary font-bold px-2 py-0.5 rounded">Nasional/Lokal</span>
+          </div>
+          <div class="space-y-4" id="overview-region-stats">
+            <!-- Dynamic stats rendered via JS -->
+          </div>
+        </div>
+
+        <!-- Recent activity list -->
+        <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="font-poppins font-bold text-sm text-slate-800 uppercase tracking-wider mb-6">Aktivitas Laporan Terkini Anda</h3>
+            <div class="space-y-4" id="recent-activities-list">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+          <button onclick="switchTab('history')" class="text-center font-bold text-xs text-primary hover:underline mt-6">
+            Lihat Semua Riwayat Laporan Warga &rarr;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CREATE REPORT -->
+    <section id="tab-view-create" class="tab-view max-w-2xl mx-auto bg-white rounded-2xl border border-slate-100 p-6 md:p-8 shadow-sm space-y-6 fade-in hidden">
+      <div class="border-b border-slate-100 pb-4">
+        <h2 class="font-poppins font-bold text-xl text-slate-800">Formulir Laporan Baru</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Berikan rincian data secara akurat untuk memudahkan investigasi lapangan.</p>
+      </div>
+
+      <!-- Create alert box -->
+      <div id="create-alert" class="p-3.5 rounded-xl border text-sm font-medium hidden"></div>
+
+      <form id="create-report-form" class="space-y-5">
+        <div>
+          <label for="report-title" class="block text-sm font-semibold text-slate-700 mb-1.5">Judul Laporan</label>
+          <input type="text" id="report-title" required placeholder="Contoh: Lampu Jalan Alauddin Padam Total" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-200 text-sm">
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="report-category" class="block text-sm font-semibold text-slate-700 mb-1.5">Kategori</label>
+            <select id="report-category" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-200 text-sm">
+              <option value="" disabled selected>Pilih Kategori</option>
+              <option value="Infrastruktur">Infrastruktur</option>
+              <option value="Lingkungan">Lingkungan</option>
+              <option value="Keamanan">Keamanan</option>
+              <option value="Pendidikan">Pendidikan</option>
+              <option value="Kesehatan">Kesehatan</option>
+              <option value="Pelayanan Publik">Pelayanan Publik</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="report-date" class="block text-sm font-semibold text-slate-700 mb-1.5">Tanggal Kejadian</label>
+            <input type="date" id="report-date" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-200 text-sm">
+          </div>
+        </div>
+
+        <div>
+          <label for="report-location" class="block text-sm font-semibold text-slate-700 mb-1.5">Lokasi Kejadian</label>
+          <select id="report-location-region" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-200 text-sm mb-2">
+            <option value="" disabled selected>Pilih Wilayah Kecamatan</option>
+            <option value="Kecamatan Tamalate">Kecamatan Tamalate</option>
+            <option value="Kecamatan Panakkukang">Kecamatan Panakkukang</option>
+            <option value="Kecamatan Rappocini">Kecamatan Rappocini</option>
+            <option value="Kecamatan Biringkanaya">Kecamatan Biringkanaya</option>
+            <option value="Kecamatan Manggala">Kecamatan Manggala</option>
+            <option value="Kecamatan Ujung Pandang">Kecamatan Ujung Pandang</option>
+          </select>
+          <input type="text" id="report-location-detail" required placeholder="Detail jalan atau nama tempat (contoh: Jl. Alauddin Depan Ruko No. 12)" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-200 text-sm">
+        </div>
+
+        <div>
+          <label for="report-description" class="block text-sm font-semibold text-slate-700 mb-1.5">Deskripsi Masalah</label>
+          <textarea id="report-description" required rows="4" placeholder="Jelaskan secara mendalam mengenai kerusakan atau gangguan yang terjadi..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-200 text-sm resize-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Unggah Foto Bukti</label>
+          <div class="border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center hover:border-primary hover:bg-blue-50/20 transition-all duration-200 cursor-pointer relative" id="photo-drop-zone">
+            <input type="file" id="report-photo" required accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer">
+            <div id="upload-prompt" class="space-y-2">
+              <span class="text-2xl">📸</span>
+              <div class="text-xs font-bold text-slate-600">Klik atau seret file gambar untuk diunggah</div>
+              <div class="text-[10px] text-slate-400">Format JPG, PNG maksimal ukuran 2MB</div>
+            </div>
+            <div id="upload-preview" class="hidden space-y-2">
+              <img id="img-preview" src="" alt="Preview" class="max-h-48 mx-auto rounded-xl border border-slate-100 shadow-sm">
+              <div class="text-xs font-bold text-red-500 hover:underline" id="btn-remove-photo">Hapus Foto</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-4 pt-4">
+          <button type="button" id="btn-save-draft" class="flex-1 py-3 bg-slate-100 text-slate-700 font-semibold rounded-xl hover:bg-slate-200 focus:outline-none active:scale-[0.98] transition-all text-sm">
+            Simpan Draft
+          </button>
+          <button type="submit" class="flex-1 py-3 bg-primary text-white font-semibold rounded-xl hover:bg-blue-700 focus:outline-none active:scale-[0.98] transition-all text-sm shadow-md shadow-blue-500/10">
+            Kirim Laporan
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB 3: HISTORY & LIST -->
+    <section id="tab-view-history" class="tab-view space-y-6 fade-in hidden">
+      <!-- Filter and Search Row -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row gap-4 items-center justify-between">
+        <div class="relative w-full md:max-w-md">
+          <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+          </span>
+          <input type="text" id="search-input" placeholder="Cari laporan berdasarkan judul..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-xs">
+        </div>
+
+        <div class="flex gap-3 w-full md:w-auto">
+          <select id="status-filter" class="flex-grow md:flex-grow-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-xs">
+            <option value="Semua">Semua Status</option>
+            <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+            <option value="Diverifikasi">Diverifikasi</option>
+            <option value="Diproses">Diproses</option>
+            <option value="Selesai">Selesai</option>
+            <option value="Ditolak">Ditolak</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- History Grid cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="history-reports-grid">
+        <!-- Rendered via JS -->
+      </div>
+      
+      <!-- Empty state -->
+      <div id="history-empty-state" class="text-center py-20 bg-white border border-slate-100 rounded-2xl hidden">
+        <span class="text-4xl block mb-3">📭</span>
+        <h3 class="font-poppins font-bold text-sm text-slate-700">Tidak ada aduan ditemukan</h3>
+        <p class="text-slate-400 text-xs mt-1">Coba gunakan filter lain atau tulis kata kunci berbeda.</p>
+      </div>
+
+      <!-- Pagination (Simulation) -->
+      <div class="flex items-center justify-between border-t border-slate-150 pt-4" id="pagination-controls">
+        <div class="text-xs text-slate-500 font-medium">Menampilkan <span id="paginated-showing" class="font-bold">0</span> dari <span id="paginated-total" class="font-bold">0</span> laporan</div>
+        <div class="flex gap-2">
+          <button class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-semibold bg-white hover:bg-slate-50 text-slate-600 disabled:opacity-50 disabled:cursor-not-allowed" id="btn-prev-page" disabled>Sebelumnya</button>
+          <button class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-semibold bg-white hover:bg-slate-50 text-slate-600 disabled:opacity-50 disabled:cursor-not-allowed" id="btn-next-page" disabled>Selanjutnya</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DETAIL VIEW -->
+    <section id="tab-view-detail" class="tab-view max-w-4xl mx-auto bg-white rounded-2xl border border-slate-100 p-6 md:p-8 shadow-sm space-y-8 fade-in hidden">
+      <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+        <button onclick="switchTab('history')" class="p-2 border border-slate-200 hover:border-slate-350 hover:bg-slate-50 rounded-xl transition-all">
+          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        </button>
+        <div>
+          <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider" id="detail-nav-category">Kategori Laporan</div>
+          <h2 class="font-poppins font-bold text-lg text-slate-800" id="detail-nav-title">Rincian Laporan</h2>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Main details -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="aspect-video bg-slate-100 rounded-2xl overflow-hidden border border-slate-100">
+            <img id="detail-photo" src="" alt="Bukti Foto" class="w-full h-full object-cover">
+          </div>
+          <div class="space-y-3">
+            <div class="flex flex-wrap gap-2 items-center text-xs font-semibold text-slate-500">
+              <span class="px-2.5 py-1 rounded-lg border text-[10px] font-bold" id="detail-status">Status</span>
+              <span>📍 <span id="detail-location">Lokasi</span></span>
+              <span>📅 <span id="detail-date">Tanggal</span></span>
+            </div>
+            <h3 class="font-poppins font-extrabold text-xl text-slate-800" id="detail-title">Judul Laporan Resmi</h3>
+            <p class="text-slate-600 text-sm leading-relaxed whitespace-pre-wrap" id="detail-description">
+              Teks isi aduan secara lengkap...
+            </p>
+          </div>
+        </div>
+
+        <!-- Timeline Log -->
+        <div class="lg:col-span-5 bg-slate-50 border border-slate-100 p-6 rounded-2xl flex flex-col">
+          <h3 class="font-poppins font-bold text-sm text-slate-800 uppercase tracking-wider mb-6">Timeline Penanganan</h3>
+          
+          <div class="relative flex-grow pl-6 space-y-8 timeline-line" id="detail-timeline-container">
+            <!-- Dynamic steps inside timeline -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PROFILE EDIT -->
+    <section id="tab-view-profile" class="tab-view max-w-xl mx-auto bg-white rounded-2xl border border-slate-100 p-6 md:p-8 shadow-sm space-y-6 fade-in hidden">
+      <div class="border-b border-slate-100 pb-4">
+        <h2 class="font-poppins font-bold text-xl text-slate-800">Edit Profil Anda</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Ubah data informasi identitas kontak warga.</p>
+      </div>
+
+      <!-- Profile Alert -->
+      <div id="profile-alert" class="p-3.5 rounded-xl border text-sm font-medium hidden"></div>
+
+      <form id="profile-edit-form" class="space-y-4">
+        <div>
+          <label for="profile-name" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap</label>
+          <input type="text" id="profile-name" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm">
+        </div>
+        <div>
+          <label for="profile-email" class="block text-sm font-semibold text-slate-700 mb-1.5">Email</label>
+          <input type="email" id="profile-email" required readonly class="w-full px-4 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-slate-500 text-sm cursor-not-allowed">
+        </div>
+        <div>
+          <label for="profile-phone" class="block text-sm font-semibold text-slate-700 mb-1.5">Nomor Telepon</label>
+          <input type="tel" id="profile-phone" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm">
+        </div>
+        <div class="pt-4">
+          <button type="submit" class="w-full py-3 bg-primary text-white font-semibold rounded-xl hover:bg-blue-700 focus:outline-none transition-all active:scale-[0.98] text-sm shadow-md">
+            Simpan Perubahan
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Shared & Dashboard JS -->
+  <script src="js/app.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
